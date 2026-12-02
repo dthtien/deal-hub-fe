@@ -21,11 +21,13 @@ export default function DealAggregatorWidget() {
   }, []);
 
   const items = [
-    { emoji: '🔥', label: 'Hot', count: meta.hot_count ?? 0, href: '/deals/hot' },
+    { emoji: '🔥', label: 'Hot', count: meta.hot_count ?? 0, href: '/deals/popular' },
     { emoji: '⚡', label: 'Flash', count: meta.flash_count ?? 0, href: '/deals/flash' },
-    { emoji: '📉', label: 'Drops', count: meta.biggest_drops_count ?? 0, href: '/deals/biggest-drops' },
-    { emoji: '🆕', label: 'New Today', count: meta.new_today ?? 0, href: '/deals/new-today' },
-  ];
+    { emoji: '📉', label: 'Drops', count: meta.biggest_drops_count ?? 0, href: '/best-drops' },
+    { emoji: '🆕', label: 'New Today', count: meta.new_today ?? 0, href: '/deals/new' },
+  ].filter(item => item.count > 0);
+
+  if (items.length === 0) return null;
 
   return (
     <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl px-4 py-3 mb-3 shadow-sm">

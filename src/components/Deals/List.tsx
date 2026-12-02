@@ -1,4 +1,5 @@
-import { useEffect, useRef, memo } from 'react';
+import { Fragment, useEffect, useRef, memo } from 'react';
+import AdSlot, { AD_SLOTS } from '../AdSlot';
 import { nearBottom } from '../../utils/scroll';
 import { Link } from 'react-router-dom';
 import { Deal, DealProps } from '../../types';
@@ -236,27 +237,34 @@ const List = ({ isLoading, data, handleChangePage, handleFetchData, viewMode = '
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {products.map((deal: Deal, index: number) => (
-            <>
-              <div key={deal.id}>
+            <Fragment key={deal.id}>
+              <div>
                 <GridCard deal={deal} />
               </div>
               {index === 7 && (
-                <div key="email-capture" className="col-span-2 sm:col-span-3 lg:col-span-4">
+                <div className="col-span-2 sm:col-span-3 lg:col-span-4">
                   <EmailCapture />
                 </div>
               )}
-            </>
+              {/* Full-width row between card rows, every 16 deals, never next to a Get Deal button */}
+              {index % 16 === 15 && (
+                <div className="col-span-2 sm:col-span-3 lg:col-span-4">
+                  <AdSlot slot={AD_SLOTS.feed} className="my-2" />
+                </div>
+              )}
+            </Fragment>
           ))}
         </div>
       ) : (
         <div className="space-y-3">
           {products.map((deal: Deal, index: number) => (
-            <>
-              <div key={deal.id}>
+            <Fragment key={deal.id}>
+              <div>
                 <MemoItem deal={deal} fetchData={handleFetchData} index={index} />
               </div>
-              {index === 4 && <EmailCapture key="email-capture-list" />}
-            </>
+              {index === 4 && <EmailCapture />}
+              {index % 10 === 9 && <AdSlot slot={AD_SLOTS.feed} className="my-2" />}
+            </Fragment>
           ))}
         </div>
       )}

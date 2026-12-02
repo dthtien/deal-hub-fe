@@ -17,6 +17,26 @@
       "destination": "https://api.ozvfy.com/sitemap_stores.xml"
     },
     {
+      "source": "/sitemap_brands.xml",
+      "destination": "https://api.ozvfy.com/sitemap_brands.xml"
+    },
+    {
+      "source": "/sitemap_categories.xml",
+      "destination": "https://api.ozvfy.com/sitemap_categories.xml"
+    },
+    {
+      "source": "/sitemap_collections.xml",
+      "destination": "https://api.ozvfy.com/sitemap_collections.xml"
+    },
+    {
+      "source": "/sitemap_best_prices.xml",
+      "destination": "https://api.ozvfy.com/sitemap_best_prices.xml"
+    },
+    {
+      "source": "/sitemap_landing.xml",
+      "destination": "https://api.ozvfy.com/sitemap_landing.xml"
+    },
+    {
       "source": "/merchant_feed.xml",
       "destination": "https://api.ozvfy.com/merchant_feed.xml"
     },

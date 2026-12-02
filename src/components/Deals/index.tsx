@@ -87,8 +87,6 @@ import DealAggregatorWidget from '../DealAggregatorWidget'
 import PerformanceScoreCard from '../PerformanceScoreCard'
 import ReferralWidget from '../ReferralWidget'
 import LiveDealFeed from '../LiveDealFeed'
-import DealHeatMap from '../DealHeatMap'
-import SocialProofBar from '../SocialProofBar'
 import SpotlightBanner from '../SpotlightBanner'
 import SafeWidget from '../SafeWidget'
 
@@ -1065,9 +1063,6 @@ function Deals() {
 
       <DealsUnderNav />
 
-      {/* Social Proof Bar */}
-      <SafeWidget><SocialProofBar subscriberCount={metadata?.subscriber_count} /></SafeWidget>
-
       {/* Deal Aggregator Widget - always visible below nav */}
       <SafeWidget><DealAggregatorWidget /></SafeWidget>
 
@@ -1076,9 +1071,6 @@ function Deals() {
 
       {/* Live Deal Feed widget */}
       <SafeWidget><LiveDealFeed /></SafeWidget>
-
-      {/* Deal Heat Map */}
-      <SafeWidget><DealHeatMap /></SafeWidget>
 
       {/* Personalization score indicator */}
       <SafeWidget><PersonalizationScore /></SafeWidget>
