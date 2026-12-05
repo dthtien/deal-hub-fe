@@ -128,7 +128,7 @@ export default function BlackFridayPage() {
   const canonicalUrl = `${SITE_URL}/black-friday`;
   const title = 'Black Friday Deals Australia 2026: Best Sales & Discounts | OzVFY';
   const description =
-    'The best Black Friday 2026 deals in Australia from JB Hi-Fi, Myer, Big W, Officeworks and more. Biggest discounts, price history and a countdown to Friday 27 November.';
+    'Black Friday 2026 in Australia ran from Friday 27 to Monday 30 November. See the discounts still live at JB Hi-Fi, Myer, Big W and Officeworks, and Boxing Day deals next.';
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -155,6 +155,14 @@ export default function BlackFridayPage() {
       </Helmet>
 
       <div className="max-w-4xl mx-auto py-8 px-4">
+        {phase === 'over' && (
+          <Link
+            to="/boxing-day"
+            className="block mb-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white px-4 py-3 text-sm font-semibold transition-colors"
+          >
+            Black Friday 2026 is over, see Boxing Day deals →
+          </Link>
+        )}
         <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-4">
           <Link to="/" className="hover:text-orange-500 transition-colors">Home</Link>
           <span>›</span>
@@ -202,7 +210,8 @@ export default function BlackFridayPage() {
           {phase === 'over' && (
             <p className="text-lg text-gray-200">
               Black Friday 2026 is over. The next big sale is Boxing Day:{' '}
-              <Link to="/sales-calendar" className="text-orange-400 underline">see the sales calendar</Link>.
+              <Link to="/boxing-day" className="text-orange-400 underline">see Boxing Day deals</Link>. The discounts
+              below are still live right now.
             </p>
           )}
           <div className="flex flex-wrap gap-2 mt-5">

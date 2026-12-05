@@ -271,7 +271,7 @@ export default function SaleCalendarPage() {
 
                 {/* CTA */}
                 <Link
-                  to="/"
+                  to={event.name === 'Boxing Day Sales' ? '/boxing-day' : '/'}
                   className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-white bg-orange-500 hover:bg-orange-600 rounded-lg px-4 py-2 transition-colors"
                 >
                   Browse deals

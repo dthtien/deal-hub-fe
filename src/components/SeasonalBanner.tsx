@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 
 // Seasonal banners: each one shows between its start and end (Melbourne/Sydney time).
+// Text must stay true: name only stores that have live deals on OzVFY.
 const BANNERS = [
   {
     id: 'black-friday-2026',
@@ -10,6 +11,14 @@ const BANNERS = [
     end: Date.parse('2026-12-01T00:00:00+11:00'),
     to: '/black-friday',
     text: 'Black Friday 2026: the biggest discounts at JB Hi-Fi, Myer, Big W and more',
+    cta: 'See the deals',
+  },
+  {
+    id: 'boxing-day-2026',
+    start: Date.parse('2026-12-01T00:00:00+11:00'),
+    end: Date.parse('2027-01-08T00:00:00+11:00'),
+    to: '/boxing-day',
+    text: 'Boxing Day 2026: the biggest discounts at JB Hi-Fi, Myer, Big W, Officeworks and more',
     cta: 'See the deals',
   },
 ];
