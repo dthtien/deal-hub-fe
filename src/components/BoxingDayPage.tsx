@@ -12,6 +12,9 @@ import {
   BOXING_DAY_PATH,
   BOXING_DAY_START,
   BOXING_DAY_TITLE,
+  DISCOUNT_SANITY,
+  RANKED_FETCH_SIZE,
+  isPlausibleDeal,
   boxingDayFaqs,
   faqPageJsonLd,
   storeLabel,
@@ -72,10 +75,10 @@ export default function BoxingDayPage() {
 
   // Products the stores themselves list under "Boxing Day deals".
   useEffect(() => {
-    fetch(dealsUrl({ categories: [BOXING_DAY_CATEGORY], order: { discount: 'desc' }, per_page: 12 }))
+    fetch(dealsUrl({ categories: [BOXING_DAY_CATEGORY], order: { discount: 'desc' }, min_price: DISCOUNT_SANITY.minPrice, per_page: RANKED_FETCH_SIZE }))
       .then(r => (r.ok ? r.json() : Promise.reject()))
       .then(d => {
-        setTagged(d.products || []);
+        setTagged(((d.products || []) as Deal[]).filter(isPlausibleDeal).slice(0, 12));
         setTaggedTotal((d.metadata && d.metadata.total_count) || 0);
       })
       .catch(() => {})
@@ -83,9 +86,9 @@ export default function BoxingDayPage() {
   }, []);
 
   useEffect(() => {
-    fetch(dealsUrl({ order: { discount: 'desc' }, per_page: 12 }))
+    fetch(dealsUrl({ order: { discount: 'desc' }, min_price: DISCOUNT_SANITY.minPrice, per_page: RANKED_FETCH_SIZE }))
       .then(r => (r.ok ? r.json() : Promise.reject()))
-      .then(d => setTopDeals(d.products || []))
+      .then(d => setTopDeals(((d.products || []) as Deal[]).filter(isPlausibleDeal).slice(0, 12)))
       .catch(() => {})
       .finally(() => setTopLoading(false));
   }, []);
@@ -101,9 +104,9 @@ export default function BoxingDayPage() {
         if (!cancelled) setLiveStores(stores);
         const sections = await Promise.all(
           stores.slice(0, MAX_STORE_SECTIONS).map(s =>
-            fetch(dealsUrl({ stores: [s.name], order: { discount: 'desc' }, per_page: 4 }))
+            fetch(dealsUrl({ stores: [s.name], order: { discount: 'desc' }, min_price: DISCOUNT_SANITY.minPrice, per_page: RANKED_FETCH_SIZE }))
               .then(r => (r.ok ? r.json() : { products: [] }))
-              .then(res => ({ store: s.name, count: s.deal_count, deals: (res.products || []) as Deal[] }))
+              .then(res => ({ store: s.name, count: s.deal_count, deals: ((res.products || []) as Deal[]).filter(isPlausibleDeal).slice(0, 4) }))
               .catch(() => ({ store: s.name, count: s.deal_count, deals: [] as Deal[] })),
           ),
         );

@@ -4,6 +4,9 @@ import {
   BOXING_DAY_DESCRIPTION,
   BOXING_DAY_H1,
   BOXING_DAY_TITLE,
+  DISCOUNT_SANITY,
+  RANKED_FETCH_SIZE,
+  isPlausibleDeal,
   boxingDayFaqs,
   faqPageJsonLd,
   storeLabel,
@@ -262,15 +265,18 @@ function dealsQuery(params: Record<string, string>): string {
   return `/api/v1/deals?${new URLSearchParams(params)}`;
 }
 
+// Discount-ranked lists: skip likely data errors (see DISCOUNT_SANITY), so fetch extra rows.
+const RANKED = { 'order[discount]': 'desc', min_price: String(DISCOUNT_SANITY.minPrice), per_page: String(RANKED_FETCH_SIZE) };
+
 async function boxingDayPage(url: string): Promise<Page> {
   const [tagged, top, stores] = await Promise.all([
-    getJson(dealsQuery({ 'categories[]': BOXING_DAY_CATEGORY, 'order[discount]': 'desc', per_page: '12' })),
-    getJson(dealsQuery({ 'order[discount]': 'desc', per_page: '12' })),
+    getJson(dealsQuery({ 'categories[]': BOXING_DAY_CATEGORY, ...RANKED })),
+    getJson(dealsQuery(RANKED)),
     getJson('/api/v1/stores'),
   ]);
-  const taggedDeals: Deal[] = (tagged.data && tagged.data.products) || [];
+  const taggedDeals: Deal[] = ((tagged.data && tagged.data.products) || []).filter(isPlausibleDeal).slice(0, 12);
   const taggedTotal: number = (tagged.data && tagged.data.metadata && tagged.data.metadata.total_count) || 0;
-  const topDeals: Deal[] = (top.data && top.data.products) || [];
+  const topDeals: Deal[] = ((top.data && top.data.products) || []).filter(isPlausibleDeal).slice(0, 12);
   const liveStores: string[] = ((stores.data && stores.data.stores) || [])
     .filter((s: { deal_count: number }) => s.deal_count > 0)
     .sort((a: { deal_count: number }, b: { deal_count: number }) => b.deal_count - a.deal_count)
@@ -314,8 +320,8 @@ async function boxingDayPage(url: string): Promise<Page> {
 }
 
 async function blackFridayPage(url: string): Promise<Page> {
-  const top = await getJson(dealsQuery({ 'order[discount]': 'desc', per_page: '12' }));
-  const topDeals: Deal[] = (top.data && top.data.products) || [];
+  const top = await getJson(dealsQuery(RANKED));
+  const topDeals: Deal[] = ((top.data && top.data.products) || []).filter(isPlausibleDeal).slice(0, 12);
   const crumbs: Crumb[] = [
     { name: 'Deals', url: `${SITE_URL}/` },
     { name: 'Sales Calendar', url: `${SITE_URL}/sales-calendar` },

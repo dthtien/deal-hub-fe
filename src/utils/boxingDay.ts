@@ -6,7 +6,16 @@ export const BOXING_DAY_PATH = '/boxing-day';
 export const BOXING_DAY_TITLE = 'Boxing Day Deals Australia 2026: Biggest Price Drops | OzVFY';
 export const BOXING_DAY_DESCRIPTION =
   'Boxing Day 2026 deals from JB Hi-Fi, Myer, Big W and Officeworks, with price history so you can see if a discount is real. Updated daily.';
-export const BOXING_DAY_H1 = 'Boxing Day deals 2026: the biggest real price drops';
+export const BOXING_DAY_H1 = 'Boxing Day deals 2026: the biggest price drops';
+
+// Likely data errors (e.g. a $1 item "97% off"): leave these out of every list ranked by discount.
+export const DISCOUNT_SANITY = { maxDiscount: 90, minPrice: 5 };
+// Fetch extra rows so there are enough left after the sanity filter.
+export const RANKED_FETCH_SIZE = 40;
+
+export function isPlausibleDeal(d: { discount?: unknown; price?: unknown }): boolean {
+  return Number(d.discount || 0) <= DISCOUNT_SANITY.maxDiscount && Number(d.price) >= DISCOUNT_SANITY.minPrice;
+}
 
 // The category name Officeworks (and in past weeks JB Hi-Fi) uses for its Boxing Day range.
 export const BOXING_DAY_CATEGORY = 'boxing day deals';
