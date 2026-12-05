@@ -9,6 +9,12 @@ declare global {
 
 const AD_CLIENT = 'ca-pub-2132653771890234';
 
+/** Unit IDs created in AdSense (Ads > By ad unit). Empty = slot renders nothing. */
+export const AD_SLOTS = {
+  feed: import.meta.env.VITE_ADSENSE_SLOT_FEED || '',
+  deal: import.meta.env.VITE_ADSENSE_SLOT_DEAL || '',
+};
+
 interface AdSlotProps {
   /** Ad unit slot ID from AdSense (Ads > By ad unit). */
   slot: string;
@@ -24,7 +30,7 @@ export default function AdSlot({ slot, className = '' }: AdSlotProps) {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    if (import.meta.env.DEV) return;
+    if (import.meta.env.DEV || !slot) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
@@ -32,10 +38,12 @@ export default function AdSlot({ slot, className = '' }: AdSlotProps) {
     }
   }, [pathname]);
 
-  if (import.meta.env.DEV) return null;
+  if (import.meta.env.DEV || !slot) return null;
 
   return (
-    <div key={pathname} className={`my-6 min-h-[100px] ${className}`}>
+    // Fixed reserved height so the unit does not push content down when it fills (CLS).
+    <div key={pathname} className={`my-6 min-h-[280px] ${className}`} aria-label="Advertisement">
+      <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-1">Advertisement</p>
       <ins
         className="adsbygoogle"
         style={{ display: 'block' }}

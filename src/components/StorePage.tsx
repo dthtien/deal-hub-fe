@@ -566,6 +566,7 @@ const StorePage = () => {
     <div className="max-w-4xl mx-auto py-8 px-4">
       <Helmet>
         <title>{storeName} Deals | OzVFY</title>
+        <link rel="canonical" href={`https://www.ozvfy.com/stores/${encodeURIComponent(storeName)}`} />
         <meta name="description" content={
           storeStats
             ? `Find ${storeStats.total_deals.toLocaleString()} ${storeName} deals with avg ${storeStats.avg_discount}% discount on OzVFY. ${storeDescription || ''}`

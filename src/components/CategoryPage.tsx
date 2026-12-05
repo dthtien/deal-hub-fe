@@ -163,6 +163,7 @@ const CategoryPage = () => {
       <Helmet>
         <title>Best {categoryName} Deals in Australia | OzVFY</title>
         <meta name="description" content={metaDescription} />
+        <link rel="canonical" href={`https://www.ozvfy.com/categories/${encodeURIComponent(categoryName)}`} />
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         {itemListSchema && <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>}
       </Helmet>

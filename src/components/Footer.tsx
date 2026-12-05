@@ -96,7 +96,7 @@ export default function Footer() {
           <div className="flex-1 min-w-0">
             <p className="font-bold text-gray-900 dark:text-white text-sm">Never miss a deal</p>
             <p className="text-xs text-gray-500 dark:text-gray-400">Top Australian deals in your inbox. Free, weekly, no spam.</p>
-            {subscriberCount !== null && subscriberCount > 0 && (
+            {subscriberCount !== null && subscriberCount >= 100 && (
               <p className="text-xs text-orange-500 font-semibold mt-0.5">{subscriberCount.toLocaleString()} subscribers</p>
             )}
           </div>
@@ -135,7 +135,7 @@ export default function Footer() {
             <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed max-w-xs">
               Australia's smartest deal finder. We crawl top stores daily so you never miss a bargain.
             </p>
-            {subscriberCount !== null && (
+            {subscriberCount !== null && subscriberCount >= 100 && (
               <p className="text-sm font-semibold text-orange-500 dark:text-orange-400 mt-2">
                 Join {subscriberCount.toLocaleString()} deal hunters
               </p>

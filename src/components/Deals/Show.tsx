@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
+import AdSlot, { AD_SLOTS } from '../AdSlot';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -1193,43 +1194,10 @@ const DealShow = () => {
       "priceCurrency": "AUD",
       "price": deal.price,
       "priceValidUntil": priceValidUntil,
-      "availability": "https://schema.org/InStock",
-      "seller": { "@type": "Organization", "name": deal.store },
-      "shippingDetails": {
-        "@type": "OfferShippingDetails",
-        "shippingRate": {
-          "@type": "MonetaryAmount",
-          "value": "0",
-          "currency": "AUD"
-        },
-        "shippingDestination": {
-          "@type": "DefinedRegion",
-          "addressCountry": "AU"
-        },
-        "deliveryTime": {
-          "@type": "ShippingDeliveryTime",
-          "handlingTime": {
-            "@type": "QuantitativeValue",
-            "minValue": 0,
-            "maxValue": 3,
-            "unitCode": "DAY"
-          },
-          "transitTime": {
-            "@type": "QuantitativeValue",
-            "minValue": 2,
-            "maxValue": 7,
-            "unitCode": "DAY"
-          }
-        }
-      },
-      "hasMerchantReturnPolicy": {
-        "@type": "MerchantReturnPolicy",
-        "applicableCountry": "AU",
-        "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-        "merchantReturnDays": 30,
-        "returnMethod": "https://schema.org/ReturnByMail",
-        "returnFees": "https://schema.org/FreeReturn"
-      }
+      "availability": deal.expired
+        ? "https://schema.org/Discontinued"
+        : deal.in_stock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      "seller": { "@type": "Organization", "name": deal.store }
     }
   };
 
@@ -1621,6 +1589,9 @@ const DealShow = () => {
             Download price history
           </a>
         </div>
+
+        {/* Ad: after price history, far from the Get Deal button */}
+        <AdSlot slot={AD_SLOTS.deal} />
 
         {/* Community vote */}
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 mb-3">

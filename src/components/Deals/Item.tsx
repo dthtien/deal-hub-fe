@@ -922,16 +922,15 @@ const Item = ({ deal, fetchData, compact = false, index }: { deal: Deal, fetchDa
           {(deal.share_count ?? 0) > 10 && <ShareCountBadge count={deal.share_count ?? 0} />}
           {deal.heat_index != null && deal.heat_index > 200 && (
             <span className="text-xs text-orange-500 dark:text-orange-400">
-              🔥 {Math.round(deal.heat_index / 10)} people viewing
+              🔥 Popular
             </span>
           )}
           {/* Contextual social proof — show only the most relevant signal */}
           {(() => {
             if (deal.going_fast) {
-              const viewers = deal.heat_index != null ? Math.max(1, Math.round(deal.heat_index / 10)) : null;
               return (
                 <span className="text-xs text-orange-600 dark:text-orange-400 font-medium">
-                  🏃 {viewers != null ? `${viewers} people viewing this now` : 'Going fast!'}
+                  🏃 Popular on OzVFY
                 </span>
               );
             }
