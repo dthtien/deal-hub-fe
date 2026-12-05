@@ -1,4 +1,13 @@
 import { next } from '@vercel/edge';
+import {
+  BOXING_DAY_CATEGORY,
+  BOXING_DAY_DESCRIPTION,
+  BOXING_DAY_H1,
+  BOXING_DAY_TITLE,
+  boxingDayFaqs,
+  faqPageJsonLd,
+  storeLabel,
+} from './src/utils/boxingDay';
 
 export const config = {
   matcher: [
@@ -10,6 +19,7 @@ export const config = {
     '/collections/:slug*',
     '/coupons/:store*',
     '/black-friday',
+    '/boxing-day',
   ],
 };
 
@@ -242,6 +252,93 @@ async function listPage(opts: {
   };
 }
 
+// ---------- seasonal pages ----------
+
+function faqHtml(faqs: { q: string; a: string }[]): string {
+  return faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('');
+}
+
+function dealsQuery(params: Record<string, string>): string {
+  return `/api/v1/deals?${new URLSearchParams(params)}`;
+}
+
+async function boxingDayPage(url: string): Promise<Page> {
+  const [tagged, top, stores] = await Promise.all([
+    getJson(dealsQuery({ 'categories[]': BOXING_DAY_CATEGORY, 'order[discount]': 'desc', per_page: '12' })),
+    getJson(dealsQuery({ 'order[discount]': 'desc', per_page: '12' })),
+    getJson('/api/v1/stores'),
+  ]);
+  const taggedDeals: Deal[] = (tagged.data && tagged.data.products) || [];
+  const taggedTotal: number = (tagged.data && tagged.data.metadata && tagged.data.metadata.total_count) || 0;
+  const topDeals: Deal[] = (top.data && top.data.products) || [];
+  const liveStores: string[] = ((stores.data && stores.data.stores) || [])
+    .filter((s: { deal_count: number }) => s.deal_count > 0)
+    .sort((a: { deal_count: number }, b: { deal_count: number }) => b.deal_count - a.deal_count)
+    .map((s: { name: string }) => s.name);
+  // Per-store Boxing Day counts from the API totals, only for stores that appear in the tagged list.
+  const taggedStores = Array.from(new Set(taggedDeals.map((d) => d.store)));
+  const taggedByStore = await Promise.all(
+    taggedStores.map(async (store) => {
+      const r = await getJson(dealsQuery({ 'categories[]': BOXING_DAY_CATEGORY, 'stores[]': store, per_page: '1' }));
+      return { store, count: (r.data && r.data.metadata && r.data.metadata.total_count) || 0 };
+    }),
+  );
+  const faqs = boxingDayFaqs({ liveStores, taggedByStore });
+  const crumbs: Crumb[] = [
+    { name: 'Deals', url: `${SITE_URL}/` },
+    { name: 'Sales Calendar', url: `${SITE_URL}/sales-calendar` },
+    { name: 'Boxing Day', url },
+  ];
+
+  const body = `
+<main>
+  ${breadcrumbHtml(crumbs)}
+  <h1>${esc(BOXING_DAY_H1)}</h1>
+  <p>Boxing Day is Saturday 26 December 2026. These are the biggest discounts OzVFY is tracking at Australian stores right now, checked several times a day.</p>
+  ${taggedDeals.length ? `<h2>Listed as Boxing Day deals by the store</h2><ul>${taggedDeals.map(dealCard).join('')}</ul>${taggedTotal > taggedDeals.length ? `<p><a href="${pathFor('categories', BOXING_DAY_CATEGORY)}">All ${taggedTotal.toLocaleString('en-AU')} Boxing Day deals</a></p>` : ''}` : ''}
+  ${topDeals.length ? `<h2>Biggest discounts right now</h2><ul>${topDeals.map(dealCard).join('')}</ul>` : ''}
+  ${liveStores.length ? `<p>Stores: ${liveStores.map((s) => `<a href="${pathFor('stores', s)}">${esc(storeLabel(s))}</a>`).join(', ')}</p>` : ''}
+  <h2>Boxing Day 2026 FAQ</h2>
+  ${faqHtml(faqs)}
+</main>`;
+
+  const listed = [...taggedDeals, ...topDeals];
+  return {
+    title: BOXING_DAY_TITLE,
+    description: BOXING_DAY_DESCRIPTION,
+    url,
+    image: listed[0]?.image_url || undefined,
+    body,
+    jsonLd: [breadcrumbLd(crumbs), faqPageJsonLd(faqs), ...(listed.length ? [itemListLd('Boxing Day deals 2026', listed)] : [])],
+  };
+}
+
+async function blackFridayPage(url: string): Promise<Page> {
+  const top = await getJson(dealsQuery({ 'order[discount]': 'desc', per_page: '12' }));
+  const topDeals: Deal[] = (top.data && top.data.products) || [];
+  const crumbs: Crumb[] = [
+    { name: 'Deals', url: `${SITE_URL}/` },
+    { name: 'Sales Calendar', url: `${SITE_URL}/sales-calendar` },
+    { name: 'Black Friday', url },
+  ];
+  return {
+    title: 'Black Friday Deals Australia 2026: Best Sales & Discounts | OzVFY',
+    description:
+      'Black Friday 2026 in Australia ran from Friday 27 to Monday 30 November. See the discounts still live at JB Hi-Fi, Myer, Big W and Officeworks, and Boxing Day deals next.',
+    url,
+    body: `
+<main>
+  ${breadcrumbHtml(crumbs)}
+  <p><a href="/boxing-day">Black Friday 2026 is over, see Boxing Day deals</a></p>
+  <h1>Black Friday Deals Australia 2026</h1>
+  <p>Black Friday 2026 ran from Friday 27 November to Monday 30 November. The next big sale is Boxing Day: <a href="/boxing-day">see Boxing Day deals</a> or the <a href="/sales-calendar">sales calendar</a>.</p>
+  ${topDeals.length ? `<h2>Biggest discounts still live</h2><ul>${topDeals.map(dealCard).join('')}</ul>` : ''}
+</main>`,
+    image: topDeals[0]?.image_url || undefined,
+    jsonLd: [breadcrumbLd(crumbs), ...(topDeals.length ? [itemListLd('Biggest discounts still live', topDeals)] : [])],
+  };
+}
+
 function notFoundPage(url: string, status: number): Page {
   return {
     title: 'Deal not found | OzVFY',
@@ -366,6 +463,10 @@ export default async function middleware(req: Request): Promise<Response> {
         title: `${category} Deals & Sales Australia | OzVFY`,
         description: `Compare today's ${category} deals from JB Hi-Fi, Big W, Myer, Officeworks and more.`,
       });
+    } else if (pathname === '/boxing-day') {
+      page = await boxingDayPage(canonicalUrl);
+    } else if (pathname === '/black-friday') {
+      page = await blackFridayPage(canonicalUrl);
     } else if (collection) {
       const meta = await getJson(`/api/v1/collections/${collection}`);
       const name = (meta.data && meta.data.collection && meta.data.collection.name) || collection;
@@ -385,7 +486,7 @@ export default async function middleware(req: Request): Promise<Response> {
     // Fall through to the normal SPA on any error.
   }
 
-  // Home, coupons and Black Friday keep the SPA (Googlebot renders it); per-page
-  // titles come from react-helmet-async once index.html no longer hardcodes them.
+  // Home and coupons keep the SPA (Googlebot renders it); per-page titles come from
+  // react-helmet-async, and the home title and description live in index.html.
   return next();
 }

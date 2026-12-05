@@ -892,10 +892,10 @@ function Deals() {
   return (
     <>
       <Helmet>
-        <title>OzVFY - Best Deals in Australia | Save on Electronics, Fashion & More</title>
-        <meta name="description" content="Discover the best deals across Australia's top stores. Compare prices on electronics, fashion, home and more. Updated daily." />
-        <meta property="og:title" content="OzVFY - Best Deals in Australia" />
-        <meta property="og:description" content="Discover the best deals across Australia's top stores. Compare prices on electronics, fashion, home and more." />
+        <title>OzVFY: Best Deals in Australia Today | JB Hi-Fi, Myer, Big W</title>
+        <meta name="description" content="Price drops from JB Hi-Fi, Myer, Big W and Officeworks, checked daily. See the biggest discounts, price history and deals ending soon." />
+        <meta property="og:title" content="OzVFY: Best Deals in Australia Today | JB Hi-Fi, Myer, Big W" />
+        <meta property="og:description" content="Price drops from JB Hi-Fi, Myer, Big W and Officeworks, checked daily. See the biggest discounts, price history and deals ending soon." />
         <meta property="og:url" content="https://www.ozvfy.com/" />
         <meta property="og:type" content="website" />
         <link rel="canonical" href="https://www.ozvfy.com/" />

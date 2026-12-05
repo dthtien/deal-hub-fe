@@ -36,6 +36,7 @@ const footerLinks = [
   { label: 'Beginning Boutique', to: '/stores/Beginning%20Boutique', icon: ShoppingBagIcon },
   { label: 'Universal Store',    to: '/stores/Universal%20Store',    icon: ShoppingBagIcon },
   { label: 'Coupons',          to: '/coupons',              icon: TagIcon },
+  { label: 'Boxing Day 2026',  to: '/boxing-day',        icon: TagIcon },
   { label: 'Black Friday 2026', to: '/black-friday',      icon: TagIcon },
   { label: 'Sales Calendar',  to: '/sales-calendar',      icon: CalendarIcon },
   { label: 'All Stores',       to: '/stores',                icon: ShoppingBagIcon },
@@ -216,6 +217,20 @@ export default function Footer() {
                   className="text-sm text-gray-500 dark:text-gray-400 hover:text-orange-500 transition-colors"
                 >
                   Advertise with us
+                </a>
+              </li>
+            </ul>
+
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mt-8 mb-4">Our apps</h3>
+            <ul className="space-y-2.5">
+              <li>
+                <a
+                  href="https://gkeyboard.ozvfy.com"
+                  target="_blank"
+                  rel="noopener"
+                  className="text-sm text-gray-500 dark:text-gray-400 hover:text-orange-500 transition-colors"
+                >
+                  GKeyboard: AI writing keyboard
                 </a>
               </li>
             </ul>
